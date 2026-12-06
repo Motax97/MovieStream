@@ -22,6 +22,7 @@ O **MovieStream** é uma aplicação desktop desenvolvida em **Python** (com **T
 ---
 
 ## 📸 Capturas de Ecrã
+![Uploading image.png…]()
 
 | Tela Inicial / Catálogo | Processo de Compra e Fatura |
 | :---: | :---: |
