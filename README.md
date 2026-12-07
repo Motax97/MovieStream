@@ -26,7 +26,7 @@ O **MovieStream** é uma aplicação desktop desenvolvida em **Python** (com **T
 
 | Tela Inicial / Catálogo | Feedback
 | :---: | :---: |
-| ![Catálogo](catalogo.PNG) | | ![Feedback](feedback.PNG)
+| ![Catálogo](catalogo.PNG) | ![Feedback](feedback.PNG)
 
 | Chat Interativo | 
 | :---: | :---: |
