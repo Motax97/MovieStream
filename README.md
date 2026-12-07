@@ -15,7 +15,7 @@ O **MovieStream** é uma aplicação desktop desenvolvida em **Python** (com **T
 * **Chat de Suporte:** Comunicação direta com a administração.
 
 ### 🛡️ Área da Administração
-* **Chat Avançado:** Suporte completo para partilha de documentação, reações, edição, eliminação e reencaminhamento de mensagens.
+* **Chat Avançado:** Suporte completo para partilha e visualização de documentação, reações, edição, eliminação e reencaminhamento de mensagens.
 * **Estatísticas de Consumo:** Geração de métricas globais e específicas sobre vendas e comportamento dos utilizadores.
 * **Exportação de Relatórios:** Extração de dados estatísticos para relatórios estruturados.
 
@@ -28,9 +28,9 @@ O **MovieStream** é uma aplicação desktop desenvolvida em **Python** (com **T
 | :---: | :---: |
 | ![Catálogo](catalogo.PNG) | ![Fatura](caminho/para/fatura.png) |
 
-| Chat Interativo | Painel de Estatísticas (Admin) |
+| Chat Interativo | 
 | :---: | :---: |
-| ![Chat](caminho/para/chat.png) | ![Estatísticas](caminho/para/estatisticas.png) |
+| ![Chat](chat.PNG) | ![Vídeo](video.PNG) |
 
 ---
 
