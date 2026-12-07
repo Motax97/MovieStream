@@ -137,7 +137,7 @@ def executar_grafico(tipo_grafico):
                 janela = tk.Toplevel()
                 janela.title("Proveniência dos clientes")
                 janela.geometry("600x500")
-                logo_original = Image.open("cinema-movie-camera.webp")
+                logo_original = Image.open("fotos/cinema-movie-camera.webp")
                 logo_resize = logo_original.resize((120, 120), Image.Resampling.LANCZOS)
                 img_logo = ImageTk.PhotoImage(logo_resize)
                 icon_resize = logo_original.resize((32, 32), Image.Resampling.LANCZOS)
@@ -175,7 +175,7 @@ def executar_grafico(tipo_grafico):
             root = tk.Toplevel()
             root.title("Visualização de Dados - Cinema")
             root.geometry("800x600")
-            logo_original = Image.open("cinema-movie-camera.webp")
+            logo_original = Image.open("fotos/cinema-movie-camera.webp")
             logo_resize = logo_original.resize((120, 120), Image.Resampling.LANCZOS)
             img_logo = ImageTk.PhotoImage(logo_resize)
             icon_resize = logo_original.resize((32, 32), Image.Resampling.LANCZOS)
@@ -204,6 +204,9 @@ def executar_grafico(tipo_grafico):
         else:
             abrir_janela_proveniencia_pontos(cursor)
           
+
+        
+        
 
         
         
