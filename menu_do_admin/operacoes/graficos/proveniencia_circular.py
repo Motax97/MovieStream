@@ -27,7 +27,7 @@ def desenhar_grafico(titulo, labels, valores):
     janela_grafico = tk.Toplevel()
     janela_grafico.title(titulo)
     #janela_grafico.geometry("600x500")
-    logo_original = Image.open("cinema-movie-camera.webp")
+    logo_original = Image.open("fotos/cinema-movie-camera.webp")
     logo_resize = logo_original.resize((120, 120), Image.Resampling.LANCZOS)
     img_logo = ImageTk.PhotoImage(logo_resize)
     icon_resize = logo_original.resize((32, 32), Image.Resampling.LANCZOS)
@@ -157,6 +157,12 @@ def abrir_janela_proveniencia_circular(cursor):
 
             janela1.destroy()
             desenhar_grafico(f"Distribuição de Países em {regiao_sel}", labels, valores)
+
+    # Botão para Gerar o Gráfico
+    btn_gerar = tk.Button(janela1, text="Gerar Gráfico", command=processar_filtro, bg="#008CBA", fg="white", font=("Arial", 10, "bold"))
+    btn_gerar.grid(row=2, column=0, columnspan=2, pady=30, sticky="ew", padx=20)
+
+    janela1.mainloop()
 
     # Botão para Gerar o Gráfico
     btn_gerar = tk.Button(janela1, text="Gerar Gráfico", command=processar_filtro, bg="#008CBA", fg="white", font=("Arial", 10, "bold"))
