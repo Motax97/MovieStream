@@ -28,7 +28,7 @@ def desenhar_grafico(titulo, labels, valores):
     janela_grafico = tk.Toplevel()
     janela_grafico.title(titulo)
     #janela_grafico.geometry("600x500")
-    logo_original = Image.open("cinema-movie-camera.webp")
+    logo_original = Image.open("fotos/cinema-movie-camera.webp")
     logo_resize = logo_original.resize((120, 120), Image.Resampling.LANCZOS)
     img_logo = ImageTk.PhotoImage(logo_resize)
     icon_resize = logo_original.resize((32, 32), Image.Resampling.LANCZOS)
