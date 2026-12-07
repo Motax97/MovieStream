@@ -38,7 +38,6 @@ class ChatMessenger(tk.Frame):
         self.inicializar_banco()
         self.labels_reacoes = {}
         self.rowconfigure(0, weight=1)
-        self.columnconfigure(0, weight=0)  # Painel lateral (largura fixa)
         self.columnconfigure(1, weight=3)  # Área do chat (expansível)
         self.gravando = False
         self.frames_audio = []
@@ -52,6 +51,13 @@ class ChatMessenger(tk.Frame):
         self.frame_lateral = tk.Frame(self, bg="#e0e0e0",width=280)
         self.frame_lateral.grid(row=0, column=0, sticky="ns")
         self.frame_lateral.grid_propagate(False)  # Mantém a largura fixa de 220px
+
+      #  self.frame_chat = tk.Frame(self)
+       # self.frame_chat.grid(row=0, column=1, sticky="nsew")
+        # Configura a interface gráfica
+       # self.rowconfigure(0, weight=1)
+       # self.columnconfigure(0, weight=1)
+      #  self.criar_layout_lateral()
         self.criar_widgets()
         # Ativa a thread de escuta em segundo plano
         self.escutando = True
@@ -116,7 +122,39 @@ class ChatMessenger(tk.Frame):
     
       else:
         return data_msg.strftime("%H:%M:%S - %d/%m/%Y")
+    """
+    def trocar_conversa(self, event):
+        selecao = self.lista_conversas.curselection()
+        if selecao:
+            item = self.lista_conversas.get(selecao[0])
+            # Atualiza self.id_destinatario com base no item escolhido e recarrega as mensagens
+
+    def abrir_nova_conversa(self):
+        # Podes abrir uma janela simples (simpledialog) para pedir o ID/Nome do cliente
+        # e inserir na lista com: self.lista_conversas.insert(tk.END, nome_cliente)
+        pass
+
+    def remover_conversa(self):
+        selecao = self.lista_conversas.curselection()
+        if selecao:
+            self.lista_conversas.delete(selecao[0])
+
+    
+    def alternar_audio(self, caminho, label_widget, duracao_total):
    
+    # Se já estiver a tocar, para a reprodução
+     if pygame.mixer.music.get_busy():
+        pygame.mixer.music.stop()
+        label_widget.config(text=f"▶️ Áudio ({duracao_total})")
+        return
+
+     try:
+        pygame.mixer.music.load(caminho)
+        pygame.mixer.music.play()
+        self.atualizar_tempo_audio(label_widget, duracao_total)
+     except Exception as e:
+        label_widget.config(text="❌ Erro ao reproduzir")
+    """
     def alternar_audio(self, caminho, lbl, duracao):
     # Caso 1: Clicou no MESMO áudio que está a tocar ou pausado
      if self.audio_atual == caminho and pygame.mixer.music.get_busy() or self.audio_pausado:
@@ -191,6 +229,7 @@ class ChatMessenger(tk.Frame):
         # Volta a verificar passado 500ms
         self.lbl_audio_ativo.after(500, self.verificar_fim_audio)
 
+
     def alternar_gravacao(self):
      if not self.gravando:
         self.iniciar_gravacao()
@@ -243,15 +282,28 @@ class ChatMessenger(tk.Frame):
      except Exception:
         return "--:--"
 
-    def criar_widgets(self):
 
-        self.area_chat = scrolledtext.ScrolledText( self,  wrap=tk.WORD,  state='disabled',  bg="#f5f5f5",  font=("Segoe UI", 10) )
+    def criar_widgets(self):
+      
+        #self.frame_chat.rowconfigure(0, weight=1)
+        #self.frame_chat.columnconfigure(0, weight=1)
+        #self.frame_chat.columnconfigure(1, weight=0)
+
+        self.area_chat = scrolledtext.ScrolledText(
+            self, 
+            wrap=tk.WORD, 
+            state='disabled', 
+            bg="#f5f5f5", 
+            font=("Segoe UI", 10)
+        )
         self.scroll_x = tk.Scrollbar(self, orient="horizontal", command=self.area_chat.xview)
         self.scroll_x.grid(row=1, column=0, columnspan=2, padx=10, pady=(0, 10), sticky="ew")
     
     # 3. Configure o area_chat para atualizar a posição da barra horizontal
         self.area_chat.configure(xscrollcommand=self.scroll_x.set)
+
         self.area_chat.grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="nsew")
+
         self.area_chat.tag_config("eu", foreground="blue", justify="right",font=("Segoe UI", 10, "bold"))
         self.area_chat.tag_config("outro", foreground="green", justify="left",font=("Segoe UI", 10, "bold"))
         self.area_chat.tag_config("sistema", foreground="red")
@@ -286,6 +338,7 @@ class ChatMessenger(tk.Frame):
         self.btn_audio = tk.Button(self, text="🎤", command=self.alternar_gravacao)
         self.btn_audio.grid(row=3, column=2, padx=(5, 10), pady=10, sticky="w")
 
+
         self.columnconfigure(0, weight=1)
         self.columnconfigure(1, weight=0)
 
@@ -304,30 +357,36 @@ class ChatMessenger(tk.Frame):
         self.anexos_pendentes.remove(caminho)
       self.atualizar_preview_anexos()
 
+
     def atualizar_preview_anexos(self):
-        for widget in self.frame_preview.winfo_children():
-            widget.destroy()
+    # Limpa os anexos antigos
+     for widget in self.frame_preview.winfo_children():
+        widget.destroy()
 
-        if not self.anexos_pendentes:
-          self.frame_preview.grid_remove() # ou .pack_forget(), conforme o teu layout
-          return
+    # Se não houver anexos, esconde a barra
+     if not self.anexos_pendentes:
+        self.frame_preview.grid_remove()
+        return
 
-        self.frame_preview.grid()
+    # Mostra a barra na linha 1 da janela principal
+     self.frame_preview.grid(row=1, column=0, columnspan=4, sticky="ew", padx=10, pady=(0, 5))
 
-        for caminho in self.anexos_pendentes:
-            nome = os.path.basename(caminho)
-            item_frame = tk.Frame(self.frame_preview, bg="#e0e0e0", padx=6, pady=2, bd=1, relief="solid")
-            item_frame.pack(side="left", padx=4, pady=2)
+    # Cria os cartões de cada anexo lado a lado usando grid
+     for idx, caminho in enumerate(self.anexos_pendentes):
+        nome = os.path.basename(caminho)
+        
+        item_frame = tk.Frame(self.frame_preview, bg="#e0e0e0", padx=6, pady=2, bd=1, relief="solid")
+        item_frame.grid(row=0, column=idx, padx=4, pady=2, sticky="w")
 
-        # Ícone e nome do ficheiro
-            lbl_nome = tk.Label(item_frame, text=f"📎 {nome}", bg="#e0e0e0", font=("Arial", 9))
-            lbl_nome.pack(side="left")
+        # Nome do ficheiro
+        lbl_nome = tk.Label(item_frame, text=f"📎 {nome}", bg="#e0e0e0", font=("Arial", 9))
+        lbl_nome.grid(row=0, column=0)
 
-         # Cruz vermelha para remover este anexo específico
-            btn_remover = tk.Label(  item_frame,   text="✕",   fg="red",   bg="#e0e0e0",   font=("Arial", 9, "bold"),cursor="hand2",  padx=4)
-            btn_remover.pack(side="left")
-        # Importante: usar c=caminho no lambda para capturar o valor atual do loop
-            btn_remover.bind("<Button-1>", lambda e, c=caminho: self.remover_anexo(c))
+        # Cruz vermelha para remover
+        btn_remover = tk.Label(item_frame, text="✖", fg="red", bg="#e0e0e0", font=("Arial", 9, "bold"), cursor="hand2", padx=4)
+        btn_remover.grid(row=0, column=1)
+        btn_remover.bind("<Button-1>", lambda e, c=caminho: self.remover_anexo(c))
+
   
     def renderizar_anexo(self, parent, caminho, bg_cor):
         ext = os.path.splitext(caminho)[1].lower()
@@ -348,14 +407,28 @@ class ChatMessenger(tk.Frame):
                   frame_audio = tk.Frame(parent, bg="#2c2c2c", bd=1, relief="groove", padx=8, pady=6)
                   frame_audio.pack(side="left", padx=3)
                 
-                  lbl_audio = tk.Label(frame_audio,text=f"▶️ Áudio ({duracao})",bg="#2c2c2c", fg="white", font=("Arial", 9, "bold"),cursor="hand2")
+                  lbl_audio = tk.Label(
+                    frame_audio,
+                    text=f"▶️ Áudio ({duracao})",
+                    bg="#2c2c2c",
+                    fg="white",
+                    font=("Arial", 9, "bold"),
+                    cursor="hand2"
+                  )
                   lbl_audio.pack()
                 
                 # Associa o clique para reproduzir/parar o áudio
-                  lbl_audio.bind( "<Button-1>", lambda event, c=caminho, lbl=lbl_audio, d=duracao: self.alternar_audio(c, lbl, d))
+                  lbl_audio.bind(
+                    "<Button-1>",
+                    lambda event, c=caminho, lbl=lbl_audio, d=duracao: self.alternar_audio(c, lbl, d)
+                  )
 
-                  lbl_audio.bind("<Button-3>",lambda event, lbl=lbl_audio, d=duracao: self.parar_audio(lbl, d) )
+                  lbl_audio.bind(
+                  "<Button-3>",
+                  lambda event, lbl=lbl_audio, d=duracao: self.parar_audio(lbl, d)
+                  )
                   
+
                 elif ext == ".pdf":
                 # Mostra uma miniatura genérica de PDF ou lê a primeira página
                    doc = fitz.open(caminho)
@@ -390,6 +463,7 @@ class ChatMessenger(tk.Frame):
                 tk.Label(  parent, text=f"[Erro na imagem: {os.path.basename(caminho)}]", bg=bg_cor,).pack(anchor="w")
         else:
             nome = os.path.basename(caminho)
+            
             tk.Label( parent, text=f"📁 {nome}", font=("Arial", 9, "underline"), fg="blue", bg=bg_cor, ).pack(anchor="w")
 
     def abrir_seletor_emojis(self):
@@ -409,14 +483,12 @@ class ChatMessenger(tk.Frame):
 
       cursor.execute(""" UPDATE mensagens  SET lida = 1  WHERE remetente_id = ? AND destinatario_id = ? AND lida = 0 """, (id_contacto, id_meu_id))
       conn.commit()
-      conn.close()
 
     def adicionar_mensagem_interface(self, id_msg,remetente, conteudo, tag, data_hora):
         conn = sqlite3.connect("cinema_database.db")
         cursor = conn.cursor()
         cursor.execute(f"SELECT nome FROM Cliente WHERE id_cliente = {remetente}")
         nome=cursor.fetchone()[0]
-        conn.close()
      
         self.area_chat.config(state=tk.NORMAL)
         if remetente==self.id_utilizador:
@@ -458,7 +530,6 @@ class ChatMessenger(tk.Frame):
 
         cursor.execute("SELECT caminho FROM anexos WHERE id_mensagem = ?", (id_msg,))
         anexos = cursor.fetchall()
-        #conn.close()
 
         if anexos:
                 frame_anexos = tk.Frame(balao, bg=cor_balao)
@@ -520,15 +591,26 @@ class ChatMessenger(tk.Frame):
       cursor = conn.cursor()
 
     # Verifica se este utilizador já colocou este emoji específico nesta mensagem
-      cursor.execute(""" SELECT 1 FROM reacoes WHERE id_mensagem = ? AND id_utilizador = ? AND reacao = ?""", (id_msg, self.id_utilizador, emoji))
+      cursor.execute("""
+        SELECT 1 FROM reacoes 
+        WHERE id_mensagem = ? AND id_utilizador = ? AND reacao = ?
+      """, (id_msg, self.id_utilizador, emoji))
+    
       ja_reagiu = cursor.fetchone()
 
       if ja_reagiu:
         # Se já existe, remove a reação
-        cursor.execute(""" DELETE FROM reacoes WHERE id_mensagem = ? AND id_utilizador = ? AND reacao = ?""", (id_msg, self.id_utilizador, emoji))
+        cursor.execute("""
+            DELETE FROM reacoes 
+            WHERE id_mensagem = ? AND id_utilizador = ? AND reacao = ?
+        """, (id_msg, self.id_utilizador, emoji))
       else:
         # Se não existe, adiciona a nova reação
-        cursor.execute(""" INSERT INTO reacoes (id_mensagem, id_utilizador, reacao) VALUES (?, ?, ?)""", (id_msg, self.id_utilizador, emoji))
+        cursor.execute("""
+            INSERT INTO reacoes (id_mensagem, id_utilizador, reacao)
+            VALUES (?, ?, ?)
+        """, (id_msg, self.id_utilizador, emoji))
+
       conn.commit()
       conn.close()
 
@@ -609,7 +691,10 @@ class ChatMessenger(tk.Frame):
      conn.close()
 
      for id_dest, nome in contactos:
-        btn = tk.Button( janela, text=nome, command=lambda d=id_dest: self.confirmar_reencaminhamento(d, texto_a_enviar, janela))
+        btn = tk.Button(
+            janela, text=nome, 
+            command=lambda d=id_dest: self.confirmar_reencaminhamento(d, texto_a_enviar, janela)
+        )
         btn.pack(fill="x", padx=10, pady=4)
 
     def confirmar_reencaminhamento(self, id_destinatario, texto, janela):
@@ -667,7 +752,7 @@ class ChatMessenger(tk.Frame):
         cursor = conn.cursor()
         cursor.execute("SELECT COUNT(*) FROM mensagens WHERE remetente_id = ? AND destinatario_id = ? AND lida = 0;",(remetente,destinatario))
         nao_lidas = cursor.fetchone()[0]
-        conn.close()
+
         if nao_lidas>0:
           while nao_lidas>0:
                 self.master.winfo_toplevel().event_generate("<<NovaMensagem>>")
@@ -691,7 +776,6 @@ class ChatMessenger(tk.Frame):
                 """,
                     ( self.id_utilizador, self.id_destinatario, self.id_destinatario, self.id_utilizador, ultimo_id_visto, ), )
                 linhas = cursor.fetchall()
-                conn.close()
    
                 for msg in linhas:
                     # Atualiza o ponteiro da última mensagem processada
@@ -706,6 +790,7 @@ class ChatMessenger(tk.Frame):
                         self.after(0, self.atualizar_reacoes_balao, id_msg)
                 self.marcar_mensagens_como_lidas(self.id_destinatario,self.id_utilizador)
                 
+                conn.close()
             except sqlite3.Error:
                 pass  # Evita crashs caso o banco esteja temporariamente travado por escrita
         self.master.after(2000, self.verificar_mensagens)
